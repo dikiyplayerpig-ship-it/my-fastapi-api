@@ -12,3 +12,9 @@ def create_todo(todo_data: TodoCreate):
         description=todo_data.description
     )
     return new_todo
+
+@router.get("", response_model=list[TodoResponse])
+def get_todos():
+    # Получаем список словарей из нашего хранилища
+    all_todos = storage.get_all_todos()
+    return all_todos
