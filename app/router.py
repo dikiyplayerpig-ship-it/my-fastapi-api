@@ -3,7 +3,7 @@ from app.schemas import TodoCreate, TodoResponse
 from app.schemas import TodoUpdate
 from app import storage
 from fastapi import HTTPException
-
+from typing import Optional
 
 router = APIRouter(prefix="/todos", tags=["todos"])
 
@@ -16,13 +16,11 @@ def create_todo(todo_data: TodoCreate):
     )
     return new_todo
 
-@router.get("", response_model=list[TodoResponse])
-def get_todos():
-    all_todos = storage.get_all_todos()
-    return all_todos
+
 
 
 @router.get("/{todo_id}", response_model=TodoResponse)
+
 def get_one_todo(todo_id: int):
 
 
@@ -36,6 +34,7 @@ def get_one_todo(todo_id: int):
 
 
 @router.put("/{todo_id}", response_model=TodoResponse)
+
 def update_todo(todo_id: int, todo_data: TodoUpdate):
 
     updated_todo = storage.update_todo(
@@ -65,3 +64,20 @@ def delete_todo(todo_id: int):
         raise HTTPException(status_code=404, detail="Todo not found")
     
     return None
+
+
+
+@router.get("", response_model=list[TodoResponse])
+def get_todos(
+    completed: Optional[bool] = None, 
+    skip: int = 0,                    
+    limit: int = 10                   
+):
+
+    todos_list = storage.get_all_todos()
+    
+
+    if completed is not None:
+        todos_list = [t for t in todos_list if t["completed"] == completed]
+    
+    return todos_list[skip : skip + limit]
