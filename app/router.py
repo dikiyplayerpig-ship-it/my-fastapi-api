@@ -50,3 +50,18 @@ def update_todo(todo_id: int, todo_data: TodoUpdate):
         
 
     return updated_todo
+
+
+
+
+
+
+@router.delete("/{todo_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_todo(todo_id: int):
+
+    success = storage.delete_todo(todo_id)
+    
+    if not success:
+        raise HTTPException(status_code=404, detail="Todo not found")
+    
+    return None
