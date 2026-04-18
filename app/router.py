@@ -1,6 +1,8 @@
 from fastapi import APIRouter, status
 from app.schemas import TodoCreate, TodoResponse
 from app import storage
+from fastapi import HTTPException
+
 
 router = APIRouter(prefix="/todos", tags=["todos"])
 
@@ -17,3 +19,14 @@ def create_todo(todo_data: TodoCreate):
 def get_todos():
     all_todos = storage.get_all_todos()
     return all_todos
+
+
+@router.get("/{todo_id}", response_model=TodoResponse)
+def get_one_todo(todo_id: int):
+
+
+    todo = storage.get_todo(todo_id)
+    
+    if not todo:
+        raise HTTPException(status_code=404, detail="Todo not found")
+    return todo
