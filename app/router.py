@@ -1,5 +1,6 @@
 from fastapi import APIRouter, status
 from app.schemas import TodoCreate, TodoResponse
+from app.schemas import TodoUpdate
 from app import storage
 from fastapi import HTTPException
 
@@ -30,3 +31,22 @@ def get_one_todo(todo_id: int):
     if not todo:
         raise HTTPException(status_code=404, detail="Todo not found")
     return todo
+
+
+
+
+@router.put("/{todo_id}", response_model=TodoResponse)
+def update_todo(todo_id: int, todo_data: TodoUpdate):
+
+    updated_todo = storage.update_todo(
+        todo_id=todo_id,
+        title=todo_data.title,
+        description=todo_data.description,
+        completed=todo_data.completed
+    )
+    
+    if not updated_todo:
+        raise HTTPException(status_code=404, detail="Todo not found")
+        
+
+    return updated_todo
