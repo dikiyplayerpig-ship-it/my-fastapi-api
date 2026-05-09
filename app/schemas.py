@@ -1,9 +1,7 @@
-# Задача 1: создай здесь Pydantic-модели
-# TodoCreate, TodoUpdate, TodoResponse
-#
-# Подсказка: from pydantic import BaseModel, Field
+from pydantic import EmailStr
 from pydantic import BaseModel, Field
 from typing import Optional
+from datetime import datetime
 
 class TodoCreate(BaseModel):
     title: str = Field(..., min_length=1)
@@ -22,6 +20,18 @@ class TodoResponse(BaseModel):
     completed: bool
 
 
+
+    class Config:
+        from_attributes = True
+
+class UserCreate(BaseModel):
+    email: EmailStr
+    password: str = Field(..., min_length=8)  # Пароль минимум 8 символов
+
+class UserResponse(BaseModel):
+    id: int
+    email: EmailStr
+    created_at: datetime
 
     class Config:
         from_attributes = True
